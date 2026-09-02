@@ -6,6 +6,10 @@
     "api/chat.js": {
       "memory": 512,
       "maxDuration": 30
+    },
+    "api/contact.js": {
+      "memory": 256,
+      "maxDuration": 15
     }
   }
 }

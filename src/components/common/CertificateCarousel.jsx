@@ -1,18 +1,22 @@
-import { useState } from "react";
-import { ChevronLeft, ChevronRight, Award, ExternalLink } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
+import { ChevronLeft, ChevronRight, Award } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 import { useLanguage } from "../../context/LanguageContext";
 import { useTheme } from "../../context/ThemeContext";
 import certificates from "../../data/certificates";
 
+const AUTO_INTERVAL = 4000; // ms between slides
+
 function CertificateCarousel() {
-  const { t, language } = useLanguage();
+  const { language } = useLanguage();
   const { theme } = useTheme();
   const isDark = theme === "dark";
 
   const [current, setCurrent] = useState(0);
   const [direction, setDirection] = useState(1); // 1 = forward, -1 = backward
+  const [paused, setPaused] = useState(false);
+  const timerRef = useRef(null);
 
   const total = certificates.length;
 
@@ -30,6 +34,16 @@ function CertificateCarousel() {
     setDirection(index > current ? 1 : -1);
     setCurrent(index);
   };
+
+  // Auto-rotation — advances every AUTO_INTERVAL ms, pauses on hover
+  useEffect(() => {
+    if (total <= 1 || paused) return;
+    timerRef.current = setInterval(() => {
+      setDirection(1);
+      setCurrent((c) => (c + 1) % total);
+    }, AUTO_INTERVAL);
+    return () => clearInterval(timerRef.current);
+  }, [total, paused]);
 
   const variants = {
     enter: (dir) => ({ x: dir > 0 ? 60 : -60, opacity: 0 }),
@@ -72,13 +86,17 @@ function CertificateCarousel() {
   return (
     <div className="mt-6 select-none">
 
-      {/* Card */}
+      {/* Card — pause auto-rotation on hover/focus */}
       <div
         className={`relative overflow-hidden rounded-2xl border ${
           isDark
             ? "border-white/10 bg-white/[0.03]"
             : "border-gray-200 bg-gray-50"
         }`}
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
+        onFocus={() => setPaused(true)}
+        onBlur={() => setPaused(false)}
       >
         <AnimatePresence mode="wait" custom={direction}>
           <motion.div
@@ -181,6 +199,23 @@ function CertificateCarousel() {
               }`}
             />
           ))}
+        </div>
+      )}
+
+      {/* Auto-progress bar */}
+      {total > 1 && !paused && (
+        <div
+          className={`mt-3 mx-auto h-0.5 w-24 rounded-full overflow-hidden ${
+            isDark ? "bg-white/10" : "bg-gray-200"
+          }`}
+        >
+          <motion.div
+            key={current}
+            className="h-full bg-violet-500 rounded-full"
+            initial={{ width: "0%" }}
+            animate={{ width: "100%" }}
+            transition={{ duration: AUTO_INTERVAL / 1000, ease: "linear" }}
+          />
         </div>
       )}
 
