@@ -1,8 +1,56 @@
 /**
- * Verified certifications and workshop credentials.
- * Used by CertificateCarousel (current) and CertificateGrid (Stage 4).
+ * Verified certifications, associate credentials, and career programs.
+ * Used by CertificateGrid (with Lightbox) and Gallery.
  */
 const certificates = [
+  {
+    id: 12,
+    category: "ai",
+    featured: true,
+    title: {
+      en: "AI Engineer for Developers Associate",
+      am: "AI Engineer for Developers Associate",
+    },
+    issuer: { en: "DataCamp", am: "DataCamp" },
+    date: { en: "November 9, 2026", am: "ኅዳር 9, 2026" },
+    image: "/images/certificates/AI%20Engineer%20for%20Developer%20Associate.png",
+  },
+  {
+    id: 13,
+    category: "python",
+    featured: true,
+    title: {
+      en: "Python Developer Associate",
+      am: "Python Developer Associate",
+    },
+    issuer: { en: "DataCamp", am: "DataCamp" },
+    date: { en: "September 2, 2026", am: "ነሐሴ 27, 2026" },
+    image: "/images/certificates/python%20developer.png",
+  },
+  {
+    id: 16,
+    category: "community",
+    featured: true,
+    title: {
+      en: "8-Week Career Preparation Program",
+      am: "የ8 ሳምንት የስራ ዝግጅት ፕሮግራም (OctoPrep)",
+    },
+    issuer: { en: "OctoPrep", am: "OctoPrep" },
+    date: { en: "August 17 – October 9, 2026", am: "ነሐሴ 17 – ጥቅምት 9, 2026" },
+    image: "/images/certificates/octprep.png",
+  },
+  {
+    id: 15,
+    category: "community",
+    featured: true,
+    title: {
+      en: "One-Month Virtual Internship Program",
+      am: "የአንድ ወር Virtual Internship ፕሮግራም",
+    },
+    issuer: { en: "Fempire Studio", am: "Fempire Studio" },
+    date: { en: "July 20 – August 20, 2026", am: "ሐምሌ 20 – ነሐሴ 20, 2026" },
+    image: "/images/certificates/internship.png",
+  },
   {
     id: 1,
     category: "web",
@@ -40,16 +88,16 @@ const certificates = [
     image: "/images/certificates/infnova-data-analytics.png",
   },
   {
-    id: 4,
-    category: "python",
+    id: 14,
+    category: "community",
     featured: true,
     title: {
-      en: "Introduction to Python for Developers",
-      am: "Introduction to Python for Developers",
+      en: "15-Day Skill Exchange Program (Engineering, Technology & Computing)",
+      am: "የ15 ቀን የክህሎት ልውውጥ ፕሮግራም (Engineering, Technology & Computing)",
     },
-    issuer: { en: "DataCamp", am: "DataCamp" },
-    date: { en: "August 11, 2026", am: "ነሐሴ 11, 2026" },
-    image: "/images/certificates/datacamp-python.png",
+    issuer: { en: "Rise East Africa", am: "Rise East Africa" },
+    date: { en: "2026", am: "2026" },
+    image: "/images/certificates/15%20day.png",
   },
   {
     id: 5,
@@ -62,18 +110,6 @@ const certificates = [
     issuer: { en: "Simplilearn SkillUp", am: "Simplilearn SkillUp" },
     date: { en: "August 11, 2026", am: "ነሐሴ 11, 2026" },
     image: "/images/certificates/simpllearn-skilluo.png",
-  },
-  {
-    id: 6,
-    category: "community",
-    featured: false,
-    title: {
-      en: "Certificate of Appreciation — Ambassador",
-      am: "የምስጋና ሰርተፊኬት — አምባሳደር",
-    },
-    issuer: { en: "The Udara Project", am: "The Udara Project" },
-    date: { en: "June 30, 2026", am: "ሰኔ 30, 2026" },
-    image: "/images/certificates/Udera-project.png",
   },
   {
     id: 7,

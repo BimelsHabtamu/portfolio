@@ -294,7 +294,10 @@ function ChatBot() {
             </div>
 
             {/* Messages Area */}
-            <div className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto bg-bg/50 px-4 py-4">
+            <div
+              aria-live="polite"
+              className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto bg-bg/50 px-4 py-4"
+            >
               {/* Greeting */}
               <div className="flex items-end gap-2">
                 <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-border bg-accent-soft text-accent">

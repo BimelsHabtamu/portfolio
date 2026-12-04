@@ -177,7 +177,7 @@ function Gallery() {
                   type="button"
                   onClick={() => setLightboxIndex(idx)}
                   aria-label={`${title} — open larger preview`}
-                  className="group relative block w-full cursor-zoom-in text-left focus:outline-none"
+                  className="group relative block w-full cursor-zoom-in rounded-2xl text-left"
                 >
                   <div
                     className={`relative overflow-hidden ${

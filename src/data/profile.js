@@ -84,7 +84,7 @@ const profile = {
     },
     {
       id: "certificates",
-      value: "11",
+      value: "14",
       label: { en: "Verified Certificates", am: "የተረጋገጡ ሰርተፊኬቶች" },
     },
     {

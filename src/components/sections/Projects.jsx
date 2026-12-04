@@ -118,7 +118,7 @@ function Projects() {
                   type="button"
                   onClick={() => setSelectedProject(project)}
                   aria-label={`${t.viewCaseStudy}: ${title}`}
-                  className="text-left focus:outline-none"
+                  className="rounded-2xl text-left"
                 >
                   <ProjectCardPreview
                     project={project}
@@ -138,7 +138,7 @@ function Projects() {
                   <button
                     type="button"
                     onClick={() => setSelectedProject(project)}
-                    className="text-left focus:outline-none"
+                    className="rounded-lg text-left"
                   >
                     {title}
                   </button>

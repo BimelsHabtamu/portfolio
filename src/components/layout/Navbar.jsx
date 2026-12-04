@@ -263,7 +263,7 @@ function Navbar() {
           <a
             href="#home"
             onClick={handleNavigation}
-            className="group flex items-center gap-2.5 text-ink focus:outline-none"
+            className="group flex items-center gap-2.5 rounded-xl text-ink"
           >
             <span className="h-8 w-8 overflow-hidden rounded-full border border-border bg-surface-muted transition group-hover:border-accent">
               <img
@@ -279,14 +279,14 @@ function Navbar() {
           </a>
 
           {/* Desktop Navigation */}
-          <div className="hidden items-center gap-1 rounded-full border border-border bg-surface/70 p-1 shadow-2xs md:flex">
+          <div className="hidden items-center gap-1 rounded-full border border-border bg-surface/70 p-1 shadow-2xs lg:flex">
             {navItems.map((item) => {
               const isActive = activeSection === item.id;
               return (
                 <a
                   key={item.href}
                   href={item.href}
-                  className={`relative rounded-full px-3.5 py-1.5 text-sm font-medium transition duration-200 ${
+                  className={`relative whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-medium transition duration-200 ${
                     isActive
                       ? "bg-surface-muted text-ink shadow-xs"
                       : "text-muted hover:bg-surface-muted/60 hover:text-ink"
@@ -299,7 +299,7 @@ function Navbar() {
           </div>
 
           {/* Desktop Controls */}
-          <div className="hidden items-center gap-2.5 md:flex">
+          <div className="hidden items-center gap-2.5 lg:flex">
             <LanguageDropdown
               language={language}
               changeLanguage={changeLanguage}
@@ -318,8 +318,8 @@ function Navbar() {
             </button>
           </div>
 
-          {/* Mobile Controls */}
-          <div className="flex items-center gap-2 md:hidden">
+          {/* Mobile & Tablet Controls */}
+          <div className="flex items-center gap-2 lg:hidden">
             <LanguageDropdown
               language={language}
               changeLanguage={changeLanguage}
@@ -359,7 +359,7 @@ function Navbar() {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
               onClick={() => setMobileMenu(false)}
-              className="fixed inset-0 z-40 bg-black/50 backdrop-blur-xs md:hidden"
+              className="fixed inset-0 z-40 bg-black/50 backdrop-blur-xs lg:hidden"
             />
 
             <motion.aside
@@ -369,7 +369,7 @@ function Navbar() {
               exit={{ opacity: 0, y: -12 }}
               transition={{ duration: 0.22, ease: "easeOut" }}
               aria-label="Mobile navigation"
-              className="fixed left-4 right-4 top-[72px] z-50 rounded-2xl border border-border bg-surface p-5 shadow-2xl md:hidden"
+              className="fixed left-4 right-4 top-[72px] z-50 rounded-2xl border border-border bg-surface p-5 shadow-2xl lg:hidden"
             >
               <div className="flex flex-col gap-1">
                 {navItems.map((item) => {

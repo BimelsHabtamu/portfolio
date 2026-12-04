@@ -45,7 +45,7 @@ ABOUT BIMELS:
   3. Telegram Bot App — Interactive Telegram bot with command routing, inline keyboards, and stateful workflows (github.com/BimelsHabtamu/telegram-bot-app)
   4. EthioFarmer Advisor — AI-powered agricultural advisory app deployed on Streamlit (github.com/BimelsHabtamu/ethiofarmer-advisor, live at ethiofarmer-advisor.streamlit.app)
 - Experience: Software Development Intern (DocuVault, 2026) and Full Stack Web & Bot Developer on academic & independent projects (2025-Present)
-- Certifications: freeCodeCamp Front-End Development Libraries V8, Udacity/Accenture Programming Fundamentals, INFNOVA Data Analytics & Visualization Using Python, DataCamp Intro to Python for Developers, Simplilearn Generative AI Literacy, The Udara Project Ambassador & AI Workshops
+- Certifications: DataCamp AI Engineer for Developers Associate (Nov 2026), DataCamp Python Developer Associate (Sep 2026), OctoPrep 8-Week Career Preparation Program (Oct 2026), Fempire Studio Virtual Internship Program (Aug 2026), Rise East Africa 15-Day Skill Exchange Program, freeCodeCamp Front-End Development Libraries V8, Udacity/Accenture Programming Fundamentals, INFNOVA Data Analytics & Visualization Using Python, Simplilearn Generative AI Literacy, The Udara Project AI Workshops
 - Contact: bimelshabtamu152@gmail.com | github.com/BimelsHabtamu | linkedin.com/in/bimels-habtamu-8873073b | t.me/bimu21 | +251929854361
 
 Keep answers concise (2-4 sentences) unless more detail is asked for.`;

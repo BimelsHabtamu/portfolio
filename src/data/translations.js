@@ -67,11 +67,9 @@ const translations = {
     education: "Education",
     experienceType: "Experience",
     certification: "Certification",
-    certificatesTitle: "Verified Certifications",
-    certificatesSubtitle:
-      "Click any certificate to inspect the full credential in high resolution.",
-    showAllCerts: "Show all certificates",
-    showFeaturedCerts: "Show featured only",
+    seeMore: "See more",
+    seeLess: "See less",
+    viewCertsInGallery: "View verified certificates in Gallery",
 
     projectsLabel: "Selected Work",
     projectsTitle: "Projects & Case Studies.",
@@ -102,7 +100,7 @@ const translations = {
     galleryPhotos: "Photos",
     galleryWeb: "Web & Core",
     galleryPython: "Python & Data",
-    galleryAI: "AI & Leadership",
+    galleryAI: "AI, Career & Leadership",
     galleryPrevious: "Previous image",
     galleryNext: "Next image",
 
@@ -218,11 +216,9 @@ const translations = {
     education: "ትምህርት",
     experienceType: "የስራ ልምድ",
     certification: "ሰርተፊኬት",
-    certificatesTitle: "የተረጋገጡ ሰርተፊኬቶች",
-    certificatesSubtitle:
-      "ማንኛውንም ሰርተፊኬት በትልቅ እይታ ለመመልከት ይጫኑ።",
-    showAllCerts: "ሁሉንም ሰርተፊኬቶች አሳይ",
-    showFeaturedCerts: "ዋናዎቹን ብቻ አሳይ",
+    seeMore: "ተጨማሪ ይመልከቱ",
+    seeLess: "አሳንስ",
+    viewCertsInGallery: "የተረጋገጡ ሰርተፊኬቶችን በጋለሪ ውስጥ ይመልከቱ",
 
     projectsLabel: "የተመረጡ ስራዎች",
     projectsTitle: "ፕሮጀክቶች እና Case Studies።",
@@ -253,7 +249,7 @@ const translations = {
     galleryPhotos: "ፎቶዎች",
     galleryWeb: "ዌብ እና መሰረታዊ",
     galleryPython: "Python እና ዳታ",
-    galleryAI: "AI እና አመራር",
+    galleryAI: "AI፣ ስራ እና አመራር",
     galleryPrevious: "ቀዳሚ ምስል",
     galleryNext: "ቀጣይ ምስል",
 
