@@ -70,18 +70,22 @@ function SocialGrid() {
           viewport={{ once: true }}
           transition={{ duration: 0.4, delay: i * 0.05 }}
           whileHover={{ y: -3 }}
-          className={`group flex flex-col items-center gap-2.5 rounded-2xl border p-4 transition-all duration-300 ${
+          className={`group flex flex-col items-center gap-2.5 rounded-2xl border p-4 shadow-xs transition duration-200 hover:shadow-md ${
             isDark
-              ? "border-white/10 bg-white/[0.03] hover:border-violet-500/40 hover:bg-white/[0.06]"
-              : "border-gray-200 bg-gray-50 hover:border-violet-400 hover:bg-violet-50/50"
+              ? "border-white/10 bg-white/[0.03] hover:border-accent/50 hover:bg-white/[0.06] hover:shadow-black/30"
+              : "border-gray-200 bg-gray-50 hover:border-accent/50 hover:bg-accent-soft/40 hover:shadow-black/5"
           }`}
         >
           {/* Icon circle */}
           <span
             className="flex h-10 w-10 items-center justify-center rounded-xl transition-all duration-300 group-hover:scale-110"
             style={{
-              background: `${social.color}18`,
-              color: social.color,
+              background:
+                !isDark && social.color === "#ffffff"
+                  ? "rgba(24, 24, 27, 0.08)"
+                  : `${social.color}18`,
+              color:
+                !isDark && social.color === "#ffffff" ? "#18181b" : social.color,
             }}
           >
             {icons[social.id]}
@@ -126,10 +130,10 @@ function SocialRow({ className = "" }) {
           rel="noreferrer"
           aria-label={social.label}
           title={social.label}
-          className={`flex h-10 w-10 items-center justify-center rounded-full border transition-all duration-200 hover:scale-110 ${
+          className={`flex h-10 w-10 items-center justify-center rounded-full border shadow-2xs transition duration-200 hover:-translate-y-0.5 hover:scale-105 hover:shadow-md ${
             isDark
-              ? "border-white/10 text-gray-400 hover:border-violet-500 hover:text-violet-400"
-              : "border-gray-300 text-gray-600 hover:border-violet-500 hover:text-violet-600"
+              ? "border-white/15 bg-white/[0.03] text-gray-300 hover:border-accent hover:text-accent"
+              : "border-gray-300 bg-white text-gray-600 hover:border-accent hover:text-accent"
           }`}
         >
           {icons[social.id]}

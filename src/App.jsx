@@ -7,21 +7,16 @@ import About from "./components/sections/About";
 import Skills from "./components/sections/Skills";
 import Experience from "./components/sections/Experience";
 import Projects from "./components/sections/Projects";
+import Gallery from "./components/sections/Gallery";
 import Contact from "./components/sections/Contact";
 
 import { useTheme } from "./context/ThemeContext";
 
 function App() {
-  const { theme } = useTheme();
+  useTheme();
 
   return (
-    <div
-      className={`min-h-screen transition-colors duration-300 ${
-        theme === "dark"
-          ? "bg-[#08080c] text-white"
-          : "bg-white text-gray-900"
-      }`}
-    >
+    <div className="min-h-screen bg-bg text-ink transition-colors duration-300">
       <Navbar />
 
       <main>
@@ -30,6 +25,7 @@ function App() {
         <Skills />
         <Experience />
         <Projects />
+        <Gallery />
         <Contact />
       </main>
 

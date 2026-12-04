@@ -1,6 +1,7 @@
-const Groq = require("groq-sdk");
+import Groq from "groq-sdk";
 
-const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
+const MAX_MESSAGE_LENGTH = 4000;
+const MAX_HISTORY_ITEMS = 12;
 
 /* ── Profanity filter ─────────────────────────────────────────── */
 const BAD_PATTERNS = [
@@ -34,43 +35,80 @@ SAFETY (HIGHEST PRIORITY):
   "I'm here to discuss Bimels' portfolio and professional work. Let's keep the conversation respectful! 🙏"
 
 ABOUT BIMELS:
-- IT student at Wollo University & Full Stack Developer, Addis Ababa, Ethiopia
-- Skills: React, JavaScript, TypeScript, Laravel, PHP, MySQL, REST APIs, Git, Tailwind CSS, Flutter, Python, Java, Firebase, Linux
-- Projects: Skill Match Job Recommender (Laravel/Vue/AI), QR Attendance System (Java/MySQL), Digital Notice Board (Flutter/Firebase)
-- Experience: Full Stack & Laravel/React Developer, 2025-Present
-- Certifications: freeCodeCamp Front-End Libraries, INFNOVA Data Analytics Python, DataCamp Python, Simplilearn Generative AI, Udacity Android & Programming Fundamentals, Udara Project Ambassador
-- Contact: bimelshabtamu152@gmail.com | github.com/BimelsHabtamu | t.me/bimu21 | +251929854361
+- Name: Bimels Habtamu
+- Role & Education: Final Year Information Technology Student at Wollo University, KIOT (Expected Graduation: June 2027 GC), based in Ethiopia, and Full Stack Developer
+- Availability: Open to internships, junior full-stack roles, and technical collaborations
+- Core Skills: React.js, JavaScript (ES6+), TypeScript, Tailwind CSS, Node.js / Express, Laravel, PHP, Python, MySQL, Firebase, REST APIs, pdfmake / Puppeteer, Nodemailer, Crypto (E-Sign Hashing), Telegram Bot API, Git & GitHub, Linux, Groq / LLM APIs, Streamlit
+- Featured Projects:
+  1. DocuVault — Automated Dynamic PDF & Report Generation Engine with E-Sign (Internship Project v1.0; React.js, Node.js/Express, MySQL (XAMPP), pdfmake/Puppeteer, Nodemailer, Crypto E-Sign Hashing; github.com/BimelsHabtamu/DocuVault)
+  2. Online Exam Certification System — Role-based timed exams, automated grading, and verifiable digital certificates (github.com/BimelsHabtamu/Online_Exam_Certification_System)
+  3. Telegram Bot App — Interactive Telegram bot with command routing, inline keyboards, and stateful workflows (github.com/BimelsHabtamu/telegram-bot-app)
+  4. EthioFarmer Advisor — AI-powered agricultural advisory app deployed on Streamlit (github.com/BimelsHabtamu/ethiofarmer-advisor, live at ethiofarmer-advisor.streamlit.app)
+- Experience: Software Development Intern (DocuVault, 2026) and Full Stack Web & Bot Developer on academic & independent projects (2025-Present)
+- Certifications: freeCodeCamp Front-End Development Libraries V8, Udacity/Accenture Programming Fundamentals, INFNOVA Data Analytics & Visualization Using Python, DataCamp Intro to Python for Developers, Simplilearn Generative AI Literacy, The Udara Project Ambassador & AI Workshops
+- Contact: bimelshabtamu152@gmail.com | github.com/BimelsHabtamu | linkedin.com/in/bimels-habtamu-8873073b | t.me/bimu21 | +251929854361
 
 Keep answers concise (2-4 sentences) unless more detail is asked for.`;
 
-module.exports = async function handler(req, res) {
+export default async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
 
   if (req.method === "OPTIONS") return res.status(200).end();
-  if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed." });
+  if (req.method !== "POST") {
+    return res.status(405).json({ error: "Method not allowed." });
+  }
+
+  const apiKey = process.env.GROQ_API_KEY;
+  if (!apiKey) {
+    console.error("GROQ_API_KEY is not configured.");
+    return res.status(503).json({ error: "AI assistant is not configured." });
+  }
 
   try {
-    const { message, history } = req.body;
+    const body =
+      req.body && typeof req.body === "object" ? req.body : {};
+    const { message, history } = body;
 
-    const cleanMessage = (message || "").trim();
-    if (!cleanMessage) return res.status(400).json({ error: "Message cannot be empty." });
-    if (cleanMessage.length > 4000) return res.status(400).json({ error: "Message is too long." });
+    if (typeof message !== "string") {
+      return res.status(400).json({ error: "Message must be a text string." });
+    }
+
+    const cleanMessage = message.trim();
+    if (!cleanMessage) {
+      return res.status(400).json({ error: "Message cannot be empty." });
+    }
+    if (cleanMessage.length > MAX_MESSAGE_LENGTH) {
+      return res.status(400).json({
+        error: `Message is too long (max ${MAX_MESSAGE_LENGTH} characters).`,
+      });
+    }
 
     if (containsProfanity(cleanMessage)) {
       return res.status(200).json({
-        answer: "I'm here to discuss Bimels' portfolio and professional work. Let's keep the conversation respectful! 🙏",
+        answer:
+          "I'm here to discuss Bimels' portfolio and professional work. Let's keep the conversation respectful! 🙏",
       });
     }
 
     const safeHistory = Array.isArray(history)
       ? history
-          .filter((item) => item && (item.role === "user" || item.role === "assistant") && typeof item.content === "string")
-          .slice(-12)
-          .map((item) => ({ role: item.role, content: item.content.slice(0, 4000) }))
+          .filter(
+            (item) =>
+              item &&
+              (item.role === "user" || item.role === "assistant") &&
+              typeof item.content === "string" &&
+              item.content.trim().length > 0
+          )
+          .slice(-MAX_HISTORY_ITEMS)
+          .map((item) => ({
+            role: item.role,
+            content: item.content.trim().slice(0, MAX_MESSAGE_LENGTH),
+          }))
       : [];
 
+    const groq = new Groq({ apiKey });
     const completion = await groq.chat.completions.create({
       model: "llama-3.3-70b-versatile",
       messages: [
@@ -82,11 +120,14 @@ module.exports = async function handler(req, res) {
       max_tokens: 2048,
     });
 
-    const answer = completion.choices?.[0]?.message?.content;
-    return res.status(200).json({ answer: answer || "Sorry, I couldn't generate a response." });
-
+    const answer = completion.choices?.[0]?.message?.content?.trim();
+    return res.status(200).json({
+      answer: answer || "Sorry, I couldn't generate a response.",
+    });
   } catch (error) {
     console.error("GROQ ERROR:", error);
-    return res.status(500).json({ error: "AI assistant is temporarily unavailable." });
+    return res
+      .status(500)
+      .json({ error: "AI assistant is temporarily unavailable." });
   }
-};
+}

@@ -1,218 +1,159 @@
 import { motion } from "framer-motion";
 import {
+  Award,
+  Briefcase,
   Code2,
-  BrainCircuit,
-  Rocket,
   GraduationCap,
+  Languages,
+  Layers,
+  MapPin,
 } from "lucide-react";
 
 import { useLanguage } from "../../context/LanguageContext";
-import { useTheme } from "../../context/ThemeContext";
+import profile from "../../data/profile";
+import SectionHeader from "../layout/SectionHeader";
+
+const STAT_ICONS = {
+  projects: Layers,
+  experience: GraduationCap,
+  certificates: Award,
+  stack: Code2,
+};
 
 function About() {
-  const { t } = useLanguage();
-  const { theme } = useTheme();
-
-  const isDark = theme === "dark";
-
-  const stats = [
-    {
-      value: "10+",
-      label: t.projectsLabel,
-      icon: Rocket,
-    },
-    {
-      value: "3+",
-      label: t.yearsLearning,
-      icon: GraduationCap,
-    },
-    {
-      value: "15+",
-      label: t.technologies,
-      icon: Code2,
-    },
-    {
-      value: "∞",
-      label: t.curiosity,
-      icon: BrainCircuit,
-    },
-  ];
+  const { t, language } = useLanguage();
 
   return (
     <section
       id="about"
-      className={`relative overflow-hidden border-t px-6 py-32 ${
-        isDark
-          ? "border-white/10"
-          : "border-gray-200"
-      }`}
+      className="border-t border-border bg-bg px-4 py-24 sm:px-6 lg:py-32"
     >
+      <div className="mx-auto max-w-7xl">
+        <SectionHeader eyebrow={t.aboutLabel} title={t.aboutTitle} />
 
-      {/* Background decoration */}
-      <div className="pointer-events-none absolute right-[-150px] top-[20%] h-[400px] w-[400px] rounded-full bg-violet-600/10 blur-[120px]" />
-
-      <div className="relative mx-auto max-w-7xl">
-
-        {/* Section heading */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.7 }}
-        >
-          <p className="mb-4 text-sm font-semibold uppercase tracking-[0.3em] text-violet-500">
-            {t.aboutLabel}
-          </p>
-
-          <h2 className="max-w-3xl text-4xl font-black tracking-tight sm:text-5xl lg:text-6xl">
-            {t.aboutTitle}
-          </h2>
-        </motion.div>
-
-        {/* Main content */}
-        <div className="mt-16 grid gap-16 lg:grid-cols-[1fr_1.1fr] lg:items-center">
-
-          {/* Left - visual */}
+        <div className="mt-14 grid gap-10 lg:grid-cols-[0.88fr_1.12fr] lg:items-start lg:gap-14">
+          {/* Left: Clean Portrait + Key Highlights */}
           <motion.div
-            initial={{ opacity: 0, x: -40 }}
-            whileInView={{ opacity: 1, x: 0 }}
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.8 }}
-            className="relative"
+            transition={{ duration: 0.45, ease: "easeOut" }}
+            className="space-y-4"
           >
-
-            <div
-              className={`relative mx-auto aspect-square max-w-[430px] overflow-hidden rounded-[40px] border ${
-                isDark
-                  ? "border-white/10 bg-white/[0.03]"
-                  : "border-gray-200 bg-gray-50"
-              }`}
-            >
-              {/* About image */}
-              <img
-                src="/images/about.png"
-                alt="Bimels Habtamu"
-                className="h-full w-full object-cover"
-              />
-
-              {/* Gradient overlay at bottom */}
-              <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/40 to-transparent" />
-
-              {/* Floating labels */}
-              <motion.div
-                animate={{ y: [0, -8, 0] }}
-                transition={{ duration: 4, repeat: Infinity }}
-                className={`absolute left-5 top-8 rounded-2xl border px-4 py-3 text-sm font-semibold backdrop-blur-xl ${
-                  isDark
-                    ? "border-white/10 bg-black/50"
-                    : "border-gray-200 bg-white/80"
-                }`}
-              >
-                React.js
-              </motion.div>
-
-              <motion.div
-                animate={{ y: [0, 8, 0] }}
-                transition={{ duration: 4.5, repeat: Infinity }}
-                className={`absolute bottom-8 right-5 rounded-2xl border px-4 py-3 text-sm font-semibold backdrop-blur-xl ${
-                  isDark
-                    ? "border-white/10 bg-black/50"
-                    : "border-gray-200 bg-white/80"
-                }`}
-              >
-                Full Stack
-              </motion.div>
+            <div className="group overflow-hidden rounded-3xl border border-border bg-surface p-3 shadow-sm transition duration-300 hover:border-accent/40 hover:shadow-lg hover:shadow-black/5 dark:hover:shadow-black/35">
+              <div className="aspect-[4/3] overflow-hidden rounded-2xl border border-border bg-surface-muted sm:aspect-[5/4]">
+                <img
+                  src="/images/about.png"
+                  alt={profile.name}
+                  loading="lazy"
+                  className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-[1.03]"
+                />
+              </div>
             </div>
 
+            {/* Key Highlights Card */}
+            <div className="space-y-3 rounded-3xl border border-border bg-surface p-5 shadow-sm transition duration-300 hover:border-accent/40 hover:shadow-lg hover:shadow-black/5 dark:hover:shadow-black/35">
+              <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-accent">
+                {t.aboutHighlightsTitle}
+              </p>
+
+              <div className="flex items-start gap-3 border-b border-border pb-3">
+                <GraduationCap size={17} className="mt-0.5 shrink-0 text-accent" />
+                <div>
+                  <p className="text-sm font-semibold text-ink">
+                    {profile.education.degree[language] ||
+                      profile.education.degree.en}
+                  </p>
+                  <p className="text-xs text-muted">
+                    {profile.education.university[language] ||
+                      profile.education.university.en}{" "}
+                    ·{" "}
+                    {profile.education.expectedGraduation[language] ||
+                      profile.education.expectedGraduation.en}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3 border-b border-border pb-3">
+                <Briefcase size={17} className="mt-0.5 shrink-0 text-accent" />
+                <div>
+                  <p className="text-sm font-semibold text-ink">
+                    {language === "am"
+                      ? "Software Development Intern — DocuVault"
+                      : "Software Development Intern — DocuVault"}
+                  </p>
+                  <p className="text-xs text-muted">
+                    {language === "am"
+                      ? "አውቶሜትድ የPDF ሪፖርት እና E-Sign ስርዓት (v1.0)"
+                      : "Automated Dynamic PDF Engine & E-Sign (v1.0)"}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between gap-3 pt-0.5">
+                <span className="inline-flex items-center gap-2 text-xs text-muted">
+                  <MapPin size={14} className="text-accent" />
+                  {profile.location[language] || profile.location.en}
+                </span>
+
+                <span className="inline-flex items-center gap-1.5 text-xs text-muted">
+                  <Languages size={14} className="text-accent" />
+                  {profile.languages
+                    .map((l) => l.name[language] || l.name.en)
+                    .join(" · ")}
+                </span>
+              </div>
+            </div>
           </motion.div>
 
-          {/* Right - content */}
+          {/* Right: Story, Engineering Approach & Stats */}
           <motion.div
-            initial={{ opacity: 0, x: 40 }}
-            whileInView={{ opacity: 1, x: 0 }}
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.8 }}
+            transition={{ duration: 0.45, delay: 0.08, ease: "easeOut" }}
+            className="space-y-6"
           >
+            <div className="space-y-5 text-base leading-relaxed text-ink-secondary sm:text-lg">
+              <p>{t.aboutText}</p>
+              <p className="text-muted">{t.aboutSecondText}</p>
+            </div>
 
-            <p
-              className={`text-lg leading-8 ${
-                isDark
-                  ? "text-gray-400"
-                  : "text-gray-600"
-              }`}
-            >
-              {t.aboutText}
-            </p>
+            {/* Engineering Approach */}
+            <div className="rounded-2xl border border-border bg-surface p-5 shadow-sm transition duration-300 hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-md hover:shadow-black/5 dark:hover:shadow-black/30 sm:p-6">
+              <p className="font-mono text-xs font-semibold uppercase tracking-wider text-accent">
+                {t.howIBuild}
+              </p>
+              <p className="mt-2.5 text-sm leading-relaxed text-ink-secondary sm:text-base">
+                {t.howIBuildText}
+              </p>
+            </div>
 
-            <p
-              className={`mt-6 text-lg leading-8 ${
-                isDark
-                  ? "text-gray-400"
-                  : "text-gray-600"
-              }`}
-            >
-              {t.aboutSecondText}
-            </p>
-
-            {/* Stats */}
-            <div className="mt-10 grid grid-cols-2 gap-4">
-
-              {stats.map((stat, index) => {
-                const Icon = stat.icon;
-
+            {/* Stats Grid */}
+            <div className="grid grid-cols-2 gap-3.5 sm:gap-4">
+              {profile.stats.map((stat) => {
+                const Icon = STAT_ICONS[stat.id] || Layers;
                 return (
-                  <motion.div
-                    key={stat.label}
-                    initial={{
-                      opacity: 0,
-                      y: 20,
-                    }}
-                    whileInView={{
-                      opacity: 1,
-                      y: 0,
-                    }}
-                    viewport={{
-                      once: true,
-                    }}
-                    transition={{
-                      delay: index * 0.1,
-                    }}
-                    className={`rounded-2xl border p-5 ${
-                      isDark
-                        ? "border-white/10 bg-white/[0.03]"
-                        : "border-gray-200 bg-gray-50"
-                    }`}
+                  <div
+                    key={stat.id}
+                    className="group rounded-2xl border border-border bg-surface p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-accent/40 hover:shadow-lg hover:shadow-black/5 dark:hover:shadow-black/35"
                   >
-
                     <Icon
-                      size={20}
-                      className="text-violet-500"
+                      size={18}
+                      className="text-accent transition-transform duration-300 group-hover:scale-110"
                     />
-
-                    <p className="mt-3 text-2xl font-black">
+                    <p className="mt-3 font-mono text-2xl font-black tracking-tight text-ink sm:text-3xl">
                       {stat.value}
                     </p>
-
-                    <p
-                      className={`mt-1 text-sm ${
-                        isDark
-                          ? "text-gray-500"
-                          : "text-gray-500"
-                      }`}
-                    >
-                      {stat.label}
+                    <p className="mt-1 text-xs font-medium text-muted sm:text-sm">
+                      {stat.label[language] || stat.label.en}
                     </p>
-
-                  </motion.div>
+                  </div>
                 );
               })}
-
             </div>
-
           </motion.div>
-
         </div>
-
       </div>
     </section>
   );

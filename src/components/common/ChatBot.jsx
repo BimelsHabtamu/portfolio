@@ -1,142 +1,184 @@
-import { useState, useRef, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { X, Send, Bot, User, Loader2, Trash2 } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import {
+  Loader2,
+  MessageSquare,
+  Send,
+  Sparkles,
+  Trash2,
+  User,
+  X,
+} from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 
-import { useTheme } from "../../context/ThemeContext";
 import { useLanguage } from "../../context/LanguageContext";
-import { sendMessage } from "../../services/gemini";
+import { sendChatMessage } from "../../services/chatService";
 
-/* ── Quick suggestion chips ─────────────────────────── */
 const SUGGESTIONS = {
   en: [
-    "What are Bimels' skills?",
-    "Tell me about his projects",
+    "What are Bimels' core skills?",
+    "Tell me about DocuVault",
+    "What is his education?",
     "How can I contact him?",
-    "What certifications does he have?",
   ],
   am: [
-    "What are Bimels' skills?",
-    "Tell me about his projects",
-    "How can I contact him?",
-    "What certifications does he have?",
+    "የቢምልስ ዋና ክህሎቶች ምንድን ናቸው?",
+    "ስለ DocuVault ንገረኝ",
+    "ትምህርቱ እና የምረቃ ጊዜው መቼ ነው?",
+    "እንዴት ማግኘት እችላለሁ?",
   ],
 };
 
-/* ── Typing indicator ───────────────────────────────── */
+/**
+ * Safely renders inline **bold** and `code` spans without HTML injection.
+ */
+function FormattedText({ text }) {
+  const lines = String(text || "").split("\n");
+
+  const renderInline = (line) => {
+    const tokens = line.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
+    return tokens.map((token, idx) => {
+      if (token.startsWith("**") && token.endsWith("**") && token.length > 4) {
+        return (
+          <strong key={idx} className="font-semibold text-ink">
+            {token.slice(2, -2)}
+          </strong>
+        );
+      }
+      if (token.startsWith("`") && token.endsWith("`") && token.length > 2) {
+        return (
+          <code
+            key={idx}
+            className="rounded bg-surface px-1.5 py-0.5 font-mono text-[12px] text-accent"
+          >
+            {token.slice(1, -1)}
+          </code>
+        );
+      }
+      return token;
+    });
+  };
+
+  return (
+    <div className="space-y-1.5">
+      {lines.map((line, i) =>
+        line.trim() === "" ? (
+          <div key={i} className="h-1" />
+        ) : (
+          <p key={i} className="leading-relaxed">
+            {renderInline(line)}
+          </p>
+        )
+      )}
+    </div>
+  );
+}
+
 function TypingDots() {
   return (
-    <div className="flex items-center gap-1 px-1 py-0.5">
+    <div className="flex items-center gap-1.5 px-1 py-1">
       {[0, 1, 2].map((i) => (
         <motion.span
           key={i}
-          className="h-2 w-2 rounded-full bg-violet-400"
-          animate={{ opacity: [0.3, 1, 0.3], y: [0, -4, 0] }}
-          transition={{ duration: 0.9, repeat: Infinity, delay: i * 0.2 }}
+          className="h-1.5 w-1.5 rounded-full bg-accent"
+          animate={{ opacity: [0.35, 1, 0.35], y: [0, -3, 0] }}
+          transition={{ duration: 0.9, repeat: Infinity, delay: i * 0.18 }}
         />
       ))}
     </div>
   );
 }
 
-/* ── Single message bubble ──────────────────────────── */
-function MessageBubble({ msg, isDark }) {
+function MessageBubble({ msg }) {
   const isUser = msg.role === "user";
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 10 }}
+      initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.25 }}
+      transition={{ duration: 0.2 }}
       className={`flex items-end gap-2 ${isUser ? "flex-row-reverse" : "flex-row"}`}
     >
-      {/* Avatar */}
       <span
-        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-white ${
-          isUser ? "bg-violet-600" : "bg-violet-500/20"
+        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border ${
+          isUser
+            ? "border-accent bg-accent text-white"
+            : "border-border bg-accent-soft text-accent"
         }`}
       >
-        {isUser ? <User size={14} /> : <Bot size={14} className="text-violet-400" />}
+        {isUser ? <User size={13} /> : <Sparkles size={13} />}
       </span>
 
-      {/* Bubble */}
       <div
-        className={`max-w-[78%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
+        className={`max-w-[82%] rounded-2xl px-3.5 py-2.5 text-[13px] leading-relaxed sm:text-sm ${
           isUser
-            ? "rounded-br-sm bg-violet-600 text-white"
-            : isDark
-            ? "rounded-bl-sm bg-white/[0.07] text-gray-100"
-            : "rounded-bl-sm bg-gray-100 text-gray-800"
+            ? "rounded-br-sm bg-accent text-white shadow-xs"
+            : "rounded-bl-sm border border-border bg-surface-muted text-ink-secondary"
         }`}
       >
-        {msg.text}
+        {isUser ? msg.text : <FormattedText text={msg.text} />}
       </div>
     </motion.div>
   );
 }
 
-/* ── Main ChatBot component ─────────────────────────── */
 function ChatBot() {
-  const { theme } = useTheme();
-  const { language } = useLanguage();
-  const isDark = theme === "dark";
+  const { language, t } = useLanguage();
 
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
-  const [showSuggestions, setShowSuggestions] = useState(true);
 
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
 
-  // Greeting based on language
-  const greeting = {
-    en: "Hello! Welcome to Bimels' portfolio 👋\nI'm his AI assistant. Ask me about his skills, projects, experience, or anything else!",
-    am: "Hello! Welcome to Bimels' portfolio 👋\nI'm his AI assistant. Feel free to ask me anything about him!",
-  };
+  const suggestions = SUGGESTIONS[language] || SUGGESTIONS.en;
 
-  // Auto-scroll to bottom
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, isLoading]);
 
-  // Focus input when opened
   useEffect(() => {
-    if (isOpen) {
-      setTimeout(() => inputRef.current?.focus(), 300);
-    }
+    if (!isOpen) return;
+
+    const timer = setTimeout(() => inputRef.current?.focus(), 220);
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") setIsOpen(false);
+    };
+
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("keydown", onKeyDown);
+    };
   }, [isOpen]);
 
   const handleSend = async (text) => {
-    const trimmed = (text || input).trim();
+    const trimmed = (text ?? input).trim();
     if (!trimmed || isLoading) return;
 
     setInput("");
-    setShowSuggestions(false);
     setError(null);
 
-    const userMsg = { role: "user", text: trimmed };
-    setMessages((prev) => [...prev, userMsg]);
+    const historySnapshot = messages;
+    setMessages((prev) => [...prev, { role: "user", text: trimmed }]);
     setIsLoading(true);
 
     try {
-      const reply = await sendMessage(messages, trimmed);
+      const reply = await sendChatMessage(historySnapshot, trimmed);
       setMessages((prev) => [...prev, { role: "assistant", text: reply }]);
     } catch (err) {
-      if (err.message === "NO_KEY") {
-        setError("API key not configured. Please add your Groq key to .env");
-      } else if (err.message === "PROFANITY") {
-        // Show as bot reply bubble, not a red error bar
+      if (err.message === "PROFANITY") {
         setMessages((prev) => [
           ...prev,
           {
             role: "assistant",
-            text: "I'm here to discuss Bimels' portfolio and professional work. Let's keep the conversation respectful! 🙏",
+            text: "I'm here to discuss Bimels' portfolio and professional work. Let's keep the conversation respectful.",
           },
         ]);
       } else {
-        setError("Couldn't get a response. Please try again.");
+        setError(t.chatError);
       }
     } finally {
       setIsLoading(false);
@@ -152,207 +194,195 @@ function ChatBot() {
 
   const clearChat = () => {
     setMessages([]);
-    setShowSuggestions(true);
     setError(null);
   };
 
-  const suggestions = SUGGESTIONS[language] || SUGGESTIONS.en;
-
   return (
     <>
-      {/* ── Floating toggle button ─────────────────────── */}
+      {/* Floating Toggle Button — Clean & Unobtrusive */}
       <motion.button
-        onClick={() => setIsOpen((o) => !o)}
-        aria-label="Open AI chat"
-        initial={{ opacity: 0, scale: 0.5 }}
+        type="button"
+        onClick={() => setIsOpen((open) => !open)}
+        aria-label={isOpen ? t.chatClose : t.chatOpen}
+        aria-expanded={isOpen}
+        initial={{ opacity: 0, scale: 0.8 }}
         animate={{ opacity: 1, scale: 1 }}
-        transition={{ delay: 1.5, type: "spring", stiffness: 200 }}
-        whileHover={{ scale: 1.08 }}
-        whileTap={{ scale: 0.95 }}
-        className="fixed bottom-6 right-6 z-[90] flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 to-violet-700 text-white shadow-xl shadow-violet-600/40"
+        transition={{ delay: 0.6, duration: 0.25 }}
+        whileHover={{ y: -2 }}
+        whileTap={{ scale: 0.94 }}
+        className="fixed bottom-5 right-5 z-[90] flex h-12 w-12 items-center justify-center rounded-full bg-accent text-white shadow-lg shadow-accent/30 transition hover:bg-accent-hover hover:shadow-xl hover:shadow-accent/40 sm:bottom-6 sm:right-6 sm:h-13 sm:w-13"
       >
         <AnimatePresence mode="wait">
           {isOpen ? (
             <motion.span
               key="close"
-              initial={{ rotate: -90, opacity: 0 }}
+              initial={{ rotate: -60, opacity: 0 }}
               animate={{ rotate: 0, opacity: 1 }}
-              exit={{ rotate: 90, opacity: 0 }}
-              transition={{ duration: 0.2 }}
+              exit={{ rotate: 60, opacity: 0 }}
+              transition={{ duration: 0.16 }}
             >
-              <X size={22} />
+              <X size={20} />
             </motion.span>
           ) : (
             <motion.span
               key="open"
-              initial={{ rotate: 90, opacity: 0 }}
-              animate={{ rotate: 0, opacity: 1 }}
-              exit={{ rotate: -90, opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              className="text-2xl leading-none"
+              initial={{ scale: 0.8, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.8, opacity: 0 }}
+              transition={{ duration: 0.16 }}
+              className="relative flex items-center justify-center"
             >
-              🤖
+              <MessageSquare size={20} />
+              <span className="absolute -right-1 -top-1 h-2 w-2 rounded-full bg-emerald-400 ring-2 ring-accent" />
             </motion.span>
           )}
         </AnimatePresence>
-
-        {/* Small AI badge */}
-        {!isOpen && (
-          <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-emerald-400 text-[9px] font-black text-white shadow-md">
-            AI
-          </span>
-        )}
       </motion.button>
 
-      {/* ── Chat window ───────────────────────────────── */}
+      {/* Chat Window */}
       <AnimatePresence>
         {isOpen && (
-          <motion.div
-            key="chat"
-            initial={{ opacity: 0, scale: 0.92, y: 20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.92, y: 20 }}
-            transition={{ duration: 0.25, ease: "easeOut" }}
-            className={`fixed bottom-24 right-6 z-[90] flex w-[320px] flex-col overflow-hidden rounded-3xl border shadow-2xl shadow-black/40 ${
-              isDark
-                ? "border-white/10 bg-[#0f0f18]"
-                : "border-gray-200 bg-white"
-            }`}
-            style={{ height: "460px" }}
+          <motion.section
+            key="chat-window"
+            role="dialog"
+            aria-label={t.chatTitle}
+            initial={{ opacity: 0, y: 16, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 16, scale: 0.96 }}
+            transition={{ duration: 0.22, ease: "easeOut" }}
+            className="fixed bottom-20 left-4 right-4 z-[90] flex h-[min(500px,calc(100vh-7rem))] flex-col overflow-hidden rounded-3xl border border-border bg-surface shadow-2xl shadow-black/25 dark:shadow-black/60 sm:bottom-24 sm:left-auto sm:right-6 sm:w-[370px]"
           >
             {/* Header */}
-            <div className="flex shrink-0 items-center justify-between border-b border-violet-500/20 bg-violet-600/10 px-5 py-4">
-              <div className="flex items-center gap-3">
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-violet-600 text-xl">
-                  🤖
+            <div className="flex shrink-0 items-center justify-between border-b border-border bg-surface-muted/60 px-4 py-3.5">
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-accent-soft text-accent">
+                  <Sparkles size={17} />
                 </span>
                 <div>
-                  <p className="text-sm font-bold">Bimels' AI Assistant</p>
+                  <p className="text-sm font-bold text-ink">{t.chatTitle}</p>
                   <div className="flex items-center gap-1.5">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                    <p className="text-xs text-emerald-400">Online</p>
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                    <span className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                      {t.chatOnline}
+                    </span>
                   </div>
                 </div>
               </div>
 
-              {/* Clear chat */}
-              {messages.length > 0 && (
+              <div className="flex items-center gap-1">
+                {messages.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={clearChat}
+                    aria-label={t.chatClear}
+                    title={t.chatClear}
+                    className="flex h-8 w-8 items-center justify-center rounded-full text-muted transition hover:bg-surface hover:text-ink"
+                  >
+                    <Trash2 size={15} />
+                  </button>
+                )}
+
                 <button
-                  onClick={clearChat}
-                  aria-label="Clear chat"
-                  className={`flex h-8 w-8 items-center justify-center rounded-full transition hover:text-violet-400 ${
-                    isDark ? "text-gray-500 hover:bg-white/5" : "text-gray-400 hover:bg-gray-100"
-                  }`}
+                  type="button"
+                  onClick={() => setIsOpen(false)}
+                  aria-label={t.chatClose}
+                  className="flex h-8 w-8 items-center justify-center rounded-full text-muted transition hover:bg-surface hover:text-ink"
                 >
-                  <Trash2 size={15} />
+                  <X size={16} />
                 </button>
-              )}
+              </div>
             </div>
 
-            {/* Messages area */}
-            <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 py-4">
-
+            {/* Messages Area */}
+            <div className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto bg-bg/50 px-4 py-4">
               {/* Greeting */}
-              <div className={`flex items-end gap-2`}>
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-violet-500/20">
-                  <Bot size={14} className="text-violet-400" />
+              <div className="flex items-end gap-2">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-border bg-accent-soft text-accent">
+                  <Sparkles size={13} />
                 </span>
-                <div
-                  className={`max-w-[78%] whitespace-pre-line rounded-2xl rounded-bl-sm px-4 py-2.5 text-sm leading-relaxed ${
-                    isDark ? "bg-white/[0.07] text-gray-100" : "bg-gray-100 text-gray-800"
-                  }`}
-                >
-                  {greeting[language] || greeting.en}
+                <div className="max-w-[82%] rounded-2xl rounded-bl-sm border border-border bg-surface-muted px-3.5 py-2.5 text-[13px] leading-relaxed text-ink-secondary sm:text-sm">
+                  {t.chatGreeting}
                 </div>
               </div>
 
-              {/* Suggestion chips */}
-              {showSuggestions && messages.length === 0 && (
-                <div className="flex flex-wrap gap-2 pl-9">
-                  {suggestions.map((s) => (
+              {/* Suggestion Chips */}
+              {messages.length === 0 && (
+                <div className="flex flex-wrap gap-1.5 pl-9">
+                  {suggestions.map((suggestion) => (
                     <button
-                      key={s}
-                      onClick={() => handleSend(s)}
-                      className={`rounded-full border px-3 py-1.5 text-xs font-medium transition hover:border-violet-500 hover:text-violet-400 ${
-                        isDark
-                          ? "border-white/10 bg-white/[0.04] text-gray-300"
-                          : "border-gray-200 bg-gray-50 text-gray-600"
-                      }`}
+                      key={suggestion}
+                      type="button"
+                      onClick={() => handleSend(suggestion)}
+                      className="rounded-full border border-border bg-surface px-3 py-1.5 text-left text-xs font-medium text-ink-secondary transition duration-200 hover:-translate-y-0.5 hover:border-accent/50 hover:text-accent hover:shadow-xs"
                     >
-                      {s}
+                      {suggestion}
                     </button>
                   ))}
                 </div>
               )}
 
-              {/* Conversation */}
-              {messages.map((msg, i) => (
-                <MessageBubble key={i} msg={msg} isDark={isDark} />
+              {/* Conversation Turns */}
+              {messages.map((msg, idx) => (
+                <MessageBubble key={idx} msg={msg} />
               ))}
 
-              {/* Typing indicator */}
+              {/* Typing Indicator */}
               {isLoading && (
                 <div className="flex items-end gap-2">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-violet-500/20">
-                    <Bot size={14} className="text-violet-400" />
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-border bg-accent-soft text-accent">
+                    <Sparkles size={13} />
                   </span>
-                  <div className={`rounded-2xl rounded-bl-sm px-4 py-3 ${isDark ? "bg-white/[0.07]" : "bg-gray-100"}`}>
+                  <div className="rounded-2xl rounded-bl-sm border border-border bg-surface-muted px-3.5 py-2.5">
                     <TypingDots />
                   </div>
                 </div>
               )}
 
-              {/* Error */}
+              {/* Error Banner */}
               {error && (
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-xs text-red-400"
+                <div
+                  role="alert"
+                  className="rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-500 dark:text-red-400"
                 >
                   {error}
-                </motion.div>
+                </div>
               )}
 
               <div ref={messagesEndRef} />
             </div>
 
-            {/* Input bar */}
-            <div className={`shrink-0 border-t p-3 ${isDark ? "border-white/10" : "border-gray-200"}`}>
-              <div className={`flex items-end gap-2 rounded-2xl border px-4 py-2.5 transition focus-within:border-violet-500 ${
-                isDark
-                  ? "border-white/10 bg-white/[0.04]"
-                  : "border-gray-200 bg-gray-50"
-              }`}>
+            {/* Input Bar */}
+            <div className="shrink-0 border-t border-border bg-surface p-3">
+              <div className="flex items-end gap-2 rounded-2xl border border-border bg-bg px-3.5 py-2 transition focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/20">
                 <textarea
                   ref={inputRef}
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   onKeyDown={handleKeyDown}
-                  placeholder="Ask me anything..."
+                  placeholder={t.chatPlaceholder}
                   rows={1}
-                  className={`flex-1 resize-none bg-transparent text-sm outline-none ${
-                    isDark ? "text-white placeholder:text-gray-500" : "text-gray-900 placeholder:text-gray-400"
-                  }`}
-                  style={{ maxHeight: "80px" }}
+                  className="max-h-20 flex-1 resize-none bg-transparent py-1 text-sm text-ink placeholder:text-muted/70 outline-none"
                 />
                 <button
+                  type="button"
                   onClick={() => handleSend()}
                   disabled={!input.trim() || isLoading}
-                  aria-label="Send"
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-violet-600 text-white transition hover:bg-violet-500 disabled:opacity-40"
+                  aria-label={t.sendMessage}
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-accent text-white transition duration-200 hover:bg-accent-hover disabled:opacity-40"
                 >
                   {isLoading ? (
                     <Loader2 size={15} className="animate-spin" />
                   ) : (
-                    <Send size={15} />
+                    <Send size={14} />
                   )}
                 </button>
               </div>
-              <p className={`mt-2 text-center text-[10px] ${isDark ? "text-gray-600" : "text-gray-400"}`}>
-                Powered by Groq · Llama 3.3
+
+              <p className="mt-2 text-center font-mono text-[10px] text-muted">
+                {t.chatFooter}
               </p>
             </div>
-          </motion.div>
+          </motion.section>
         )}
       </AnimatePresence>
     </>

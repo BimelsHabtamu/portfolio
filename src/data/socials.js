@@ -1,46 +1,53 @@
-/**
- * All social / contact links in one place.
- * Update here and it reflects everywhere in the portfolio.
- */
+import profile from "./profile";
 
+/**
+ * All social and contact links in one place.
+ * Split by priority so recruiter-relevant links stay prominent.
+ */
 const socials = [
   {
     id: "github",
+    priority: "primary",
     label: "GitHub",
     handle: "BimelsHabtamu",
-    url: "https://github.com/BimelsHabtamu",
+    url: profile.contact.githubUrl,
     color: "#ffffff",
   },
   {
     id: "linkedin",
+    priority: "primary",
     label: "LinkedIn",
     handle: "bimels-habtamu",
-    url: "https://www.linkedin.com/in/bimels-habtamu-8873073b",
+    url: profile.contact.linkedinUrl,
     color: "#0a66c2",
   },
   {
     id: "email",
+    priority: "primary",
     label: "Email",
-    handle: "bimelshabtamu152@gmail.com",
-    url: "mailto:bimelshabtamu152@gmail.com",
+    handle: profile.contact.email,
+    url: `mailto:${profile.contact.email}`,
     color: "#ea4335",
   },
   {
     id: "telegram",
+    priority: "primary",
     label: "Telegram",
-    handle: "@bimu21",
-    url: "https://t.me/bimu21",
+    handle: profile.contact.telegramHandle,
+    url: profile.contact.telegramUrl,
     color: "#229ed9",
   },
   {
     id: "whatsapp",
+    priority: "secondary",
     label: "WhatsApp",
-    handle: "+251929854361",
+    handle: profile.contact.phone,
     url: "https://wa.me/251929854361",
     color: "#25d366",
   },
   {
     id: "x",
+    priority: "secondary",
     label: "X (Twitter)",
     handle: "@bime2127",
     url: "https://x.com/bime2127",
@@ -48,6 +55,7 @@ const socials = [
   },
   {
     id: "instagram",
+    priority: "secondary",
     label: "Instagram",
     handle: "@bimuman21",
     url: "https://instagram.com/bimuman21",
@@ -55,6 +63,7 @@ const socials = [
   },
   {
     id: "facebook",
+    priority: "secondary",
     label: "Facebook",
     handle: "Bimels Habtamu",
     url: "https://web.facebook.com/profile.php?id=61590641965651",
@@ -62,6 +71,7 @@ const socials = [
   },
   {
     id: "youtube",
+    priority: "secondary",
     label: "YouTube",
     handle: "@Bimu-h6v",
     url: "https://www.youtube.com/@Bimu-h6v",
@@ -69,4 +79,6 @@ const socials = [
   },
 ];
 
+export const primarySocials = socials.filter((s) => s.priority === "primary");
+export const secondarySocials = socials.filter((s) => s.priority === "secondary");
 export default socials;

@@ -1,147 +1,219 @@
-import { ExternalLink, GitBranch } from "lucide-react";
 import { motion } from "framer-motion";
-import { useLanguage } from "../../context/LanguageContext";
-import { useTheme } from "../../context/ThemeContext";
+import { ArrowUpRight, ExternalLink, FileText, GitBranch, Layers } from "lucide-react";
+import { useState } from "react";
 
-const projects = [
-  {
-    id: 1,
-    title: { en: "EthioFarmer Advisor", am: "EthioFarmer Advisor" },
-    description: {
-      en: "An AI-powered agricultural advisory platform that helps Ethiopian farmers get smart crop recommendations, weather insights, and farming guidance in their local language.",
-      am: "የኢትዮጵያ ገበሬዎችን ብልጥ የሰብል ምክሮች፣ የአየር ሁኔታ ትንታኔ እና የእርሻ መምሪያ በአካባቢ ቋንቋ ለማቅረብ የሚያስችል AI-powered ስርዓት።",
-    },
-    tech: ["Python", "Streamlit", "AI/ML"],
-    github: "https://github.com/BimelsHabtamu/ethiofarmer-advisor",
-    live: "https://ethiofarmer-advisor.streamlit.app/",
-  },
-  {
-    id: 2,
-    title: { en: "Search Engine", am: "Search Engine" },
-    description: {
-      en: "A custom-built search engine that crawls, indexes, and ranks web content — built from scratch to understand the fundamentals of information retrieval.",
-      am: "የድር ይዘቶችን የሚቃኝ፣ የሚያዘጋጅ እና የሚቀድም custom-built search engine — የመረጃ ፍለጋ መሰረቶችን ለመረዳት ከዜሮ የተሰራ።",
-    },
-    tech: ["Python", "Information Retrieval"],
-    github: "https://github.com/BimelsHabtamu/Search-Engine",
-    live: null,
-  },
-  {
-    id: 3,
-    title: { en: "Digital Hotel Reservation System", am: "Digital Hotel Reservation System" },
-    description: {
-      en: "A full-featured hotel reservation platform with room booking, availability management, guest management, and admin dashboard.",
-      am: "የክፍል ቦታ ማስያዝ፣ የተገኝነት አስተዳደር፣ የእንግዳ አስተዳደር እና የአስተዳዳሪ ዳሽቦርድ ያለው ሙሉ የሆቴል ቦታ ማስያዝ ስርዓት።",
-    },
-    tech: ["Laravel", "PHP", "MySQL"],
-    github: "https://github.com/BimelsHabtamu/Digital-Hotel-Reservation-System",
-    live: null,
-  },
-];
+import { useLanguage } from "../../context/LanguageContext";
+import profile from "../../data/profile";
+import { featuredProjects } from "../../data/projects";
+import ProjectModal from "../common/ProjectModal";
+import SectionHeader from "../layout/SectionHeader";
+
+function ProjectCardPreview({ project, index, language }) {
+  const [imgFailed, setImgFailed] = useState(false);
+
+  if (project.image && !imgFailed) {
+    return (
+      <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-border bg-surface-muted">
+        <img
+          src={project.image}
+          alt={project.shortTitle?.[language] || project.title[language] || project.title.en}
+          className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
+          loading="lazy"
+          onError={() => setImgFailed(true)}
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div className="relative flex aspect-[16/10] w-full flex-col justify-between overflow-hidden rounded-2xl border border-border bg-surface-muted/70 p-4 transition duration-300 group-hover:border-accent/40">
+      {/* Subtle architectural dot pattern */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-[0.18] dark:opacity-[0.14]"
+        style={{
+          backgroundImage: "radial-gradient(currentColor 1px, transparent 1px)",
+          backgroundSize: "14px 14px",
+        }}
+      />
+
+      {/* Top chrome row */}
+      <div className="relative z-10 flex items-center justify-between">
+        <span className="rounded-md border border-border bg-surface px-2 py-0.5 font-mono text-[11px] font-semibold text-accent">
+          {String(index + 1).padStart(2, "0")}
+        </span>
+        <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-border bg-surface text-muted transition group-hover:text-accent">
+          <Layers size={14} />
+        </span>
+      </div>
+
+      {/* Bottom schematic title */}
+      <div className="relative z-10 rounded-xl border border-border bg-surface/90 px-3 py-2.5 backdrop-blur-xs">
+        <p className="truncate font-mono text-xs font-semibold text-ink">
+          {project.shortTitle?.[language] || project.title[language] || project.title.en}
+        </p>
+        <p className="mt-0.5 truncate text-[11px] text-muted">
+          {project.role?.[language] || project.role?.en}
+        </p>
+      </div>
+    </div>
+  );
+}
 
 function Projects() {
   const { t, language } = useLanguage();
-  const { theme } = useTheme();
-  const isDark = theme === "dark";
+  const [selectedProject, setSelectedProject] = useState(null);
 
   return (
     <section
       id="projects"
-      className={`border-t px-6 py-32 ${isDark ? "border-white/10" : "border-gray-200"}`}
+      className="border-t border-border bg-bg px-4 py-24 sm:px-6 lg:py-32"
     >
       <div className="mx-auto max-w-7xl">
+        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <SectionHeader
+            eyebrow={t.projectsLabel}
+            title={t.projectsTitle}
+            subtitle={t.projectsSubtitle}
+          />
 
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.7 }}
-        >
-          <p className="mb-4 text-sm font-semibold uppercase tracking-[0.3em] text-violet-400">
-            {t.projectsLabel}
-          </p>
-          <h2 className="text-4xl font-black tracking-tight sm:text-5xl lg:text-6xl">
-            {t.projectsTitle}
-          </h2>
-        </motion.div>
-
-        <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {projects.map((project, i) => (
-            <motion.article
-              key={project.id}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.1 }}
-              transition={{ duration: 0.5, delay: i * 0.1 }}
-              className={`group flex flex-col rounded-3xl border p-7 transition duration-300 hover:-translate-y-2 hover:border-violet-500/40 ${
-                isDark
-                  ? "border-white/10 bg-white/[0.03]"
-                  : "border-gray-200 bg-gray-50"
-              }`}
-            >
-              {/* Card header visual */}
-              <div className="mb-6 flex h-40 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-600/20 to-fuchsia-600/10">
-                <span className="text-4xl font-black text-violet-400">&lt;/&gt;</span>
-              </div>
-
-              {/* Tech tags */}
-              <div className="mb-3 flex flex-wrap gap-2">
-                {project.tech.map((tag) => (
-                  <span
-                    key={tag}
-                    className="rounded-full bg-violet-500/10 px-3 py-1 text-xs font-semibold text-violet-400"
-                  >
-                    {tag}
-                  </span>
-                ))}
-              </div>
-
-              {/* Title */}
-              <h3 className="text-xl font-black leading-tight">
-                {project.title[language] || project.title.en}
-              </h3>
-
-              {/* Description */}
-              <p className={`mt-3 flex-1 text-sm leading-7 ${isDark ? "text-gray-400" : "text-gray-600"}`}>
-                {project.description[language] || project.description.en}
-              </p>
-
-              {/* Links */}
-              <div className="mt-6 flex gap-3">
-                <a
-                  href={project.github}
-                  target="_blank"
-                  rel="noreferrer"
-                  className={`flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition hover:border-violet-500 hover:text-violet-400 ${
-                    isDark ? "border-white/15" : "border-gray-300"
-                  }`}
-                >
-                  <GitBranch size={15} />
-                  GitHub
-                </a>
-
-                {project.live ? (
-                  <a
-                    href={project.live}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="flex items-center gap-2 rounded-full bg-violet-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-violet-500"
-                  >
-                    <ExternalLink size={15} />
-                    Live
-                  </a>
-                ) : (
-                  <span className={`flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium opacity-40 ${isDark ? "border-white/10" : "border-gray-200"}`}>
-                    <ExternalLink size={15} />
-                    {language === "am" ? "በቅርቡ" : "Coming Soon"}
-                  </span>
-                )}
-              </div>
-            </motion.article>
-          ))}
+          <a
+            href={profile.contact.githubUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="group inline-flex shrink-0 items-center gap-1.5 self-start rounded-full border border-border bg-surface px-4 py-2 text-xs font-semibold text-ink-secondary shadow-2xs transition duration-200 hover:-translate-y-0.5 hover:border-accent/50 hover:text-accent hover:shadow-sm md:self-auto sm:text-sm"
+          >
+            <span>{t.viewAllGithub}</span>
+            <ArrowUpRight
+              size={15}
+              className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+            />
+          </a>
         </div>
 
+        {/* Featured Case Studies Grid */}
+        <div className="mt-14 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {featuredProjects.map((project, index) => {
+            const title =
+              project.shortTitle?.[language] ||
+              project.title[language] ||
+              project.title.en;
+            const description =
+              project.shortDescription[language] || project.shortDescription.en;
+            const category =
+              project.category?.[language] || project.category?.en;
+            const extraTechCount = Math.max(0, project.technologies.length - 4);
+
+            return (
+              <motion.article
+                key={project.id}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{ duration: 0.45, delay: index * 0.08 }}
+                className="group flex flex-col rounded-3xl border border-border bg-surface p-5 shadow-sm transition duration-300 hover:-translate-y-1.5 hover:border-accent/45 hover:shadow-xl hover:shadow-black/10 dark:hover:shadow-black/45 sm:p-6"
+              >
+                {/* Interactive preview */}
+                <button
+                  type="button"
+                  onClick={() => setSelectedProject(project)}
+                  aria-label={`${t.viewCaseStudy}: ${title}`}
+                  className="text-left focus:outline-none"
+                >
+                  <ProjectCardPreview
+                    project={project}
+                    index={index}
+                    language={language}
+                  />
+                </button>
+
+                {/* Category & Period */}
+                <div className="mt-5 flex items-center justify-between gap-2 font-mono text-[11px] text-muted">
+                  <span className="truncate text-accent">{category}</span>
+                  <span className="shrink-0">{project.period?.[language]}</span>
+                </div>
+
+                {/* Title */}
+                <h3 className="mt-2 text-lg font-bold leading-snug text-ink transition group-hover:text-accent sm:text-xl">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedProject(project)}
+                    className="text-left focus:outline-none"
+                  >
+                    {title}
+                  </button>
+                </h3>
+
+                {/* Short description */}
+                <p className="mt-2.5 flex-1 text-sm leading-relaxed text-muted">
+                  {description}
+                </p>
+
+                {/* Tech pills */}
+                <div className="mt-5 flex flex-wrap gap-1.5">
+                  {project.technologies.slice(0, 4).map((tech) => (
+                    <span
+                      key={tech}
+                      className="rounded-lg border border-border bg-surface-muted px-2.5 py-1 font-mono text-[11px] font-medium text-ink-secondary"
+                    >
+                      {tech}
+                    </span>
+                  ))}
+                  {extraTechCount > 0 && (
+                    <span className="rounded-lg border border-border bg-surface-muted px-2 py-1 font-mono text-[11px] text-muted">
+                      +{extraTechCount}
+                    </span>
+                  )}
+                </div>
+
+                {/* Actions */}
+                <div className="mt-6 flex items-center justify-between gap-2 border-t border-border pt-4">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedProject(project)}
+                    className="inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-accent px-4 py-2 text-xs font-semibold text-white shadow-sm shadow-accent/20 transition duration-200 hover:-translate-y-0.5 hover:bg-accent-hover hover:shadow-md hover:shadow-accent/30 active:scale-[0.98] sm:text-sm"
+                  >
+                    <FileText size={14} />
+                    <span>{t.viewCaseStudy}</span>
+                  </button>
+
+                  <div className="flex items-center gap-2">
+                    <a
+                      href={project.github}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={`${title} GitHub`}
+                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-border bg-surface-muted px-3 py-2 text-xs font-semibold text-ink transition duration-200 hover:-translate-y-0.5 hover:border-accent/50 hover:text-accent hover:shadow-xs active:scale-[0.98]"
+                    >
+                      <GitBranch size={14} />
+                      <span>{t.sourceCode}</span>
+                    </a>
+
+                    {project.live && (
+                      <a
+                        href={project.live}
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label={`${title} Live Demo`}
+                        className="inline-flex min-h-[40px] items-center justify-center rounded-xl border border-border bg-surface-muted px-2.5 py-2 text-ink transition duration-200 hover:-translate-y-0.5 hover:border-accent/50 hover:text-accent hover:shadow-xs active:scale-[0.98]"
+                      >
+                        <ExternalLink size={14} />
+                      </a>
+                    )}
+                  </div>
+                </div>
+              </motion.article>
+            );
+          })}
+        </div>
       </div>
+
+      {/* Case Study Detail Modal */}
+      <ProjectModal
+        project={selectedProject}
+        isOpen={Boolean(selectedProject)}
+        onClose={() => setSelectedProject(null)}
+      />
     </section>
   );
 }

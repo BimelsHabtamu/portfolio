@@ -1,10 +1,8 @@
 /**
  * AI Chat Service
- * Calls the Vercel serverless function at /api/chat
- * The Groq API key lives server-side in .env.local — never exposed to the browser
+ * Calls the Vercel serverless function at /api/chat (powered by Groq Llama 3.3).
  */
 
-/* ── Client-side profanity pre-check ─────────────────────────── */
 const BAD_PATTERNS = [
   /\bfuck(ing|er|ed|s)?\b/i, /\bshit(ty|s|ted)?\b/i, /\bbitch(es|ing)?\b/i,
   /\basshole\b/i, /\bdick\b/i, /\bcunt\b/i, /\bpussy\b/i, /\bcock\b/i,
@@ -15,22 +13,20 @@ const BAD_PATTERNS = [
 ];
 
 export function containsProfanity(text) {
-  return BAD_PATTERNS.some((p) => p.test(text));
+  return BAD_PATTERNS.some((pattern) => pattern.test(text));
 }
 
 /**
- * Send a message to the /api/chat serverless function.
+ * Send a chat turn to /api/chat.
  * @param {Array<{role: string, text: string}>} history
  * @param {string} userMessage
  * @returns {Promise<string>}
  */
-export async function sendMessage(history, userMessage) {
-  // Client-side hard block before any network call
+export async function sendChatMessage(history, userMessage) {
   if (containsProfanity(userMessage)) {
     throw new Error("PROFANITY");
   }
 
-  // Convert internal history format to OpenAI-compatible format
   const formattedHistory = history.map((msg) => ({
     role: msg.role === "user" ? "user" : "assistant",
     content: msg.text,
@@ -45,7 +41,12 @@ export async function sendMessage(history, userMessage) {
     }),
   });
 
-  const data = await response.json();
+  let data = {};
+  try {
+    data = await response.json();
+  } catch {
+    // Non-JSON response fallback
+  }
 
   if (!response.ok) {
     throw new Error(data.error || `HTTP ${response.status}`);
