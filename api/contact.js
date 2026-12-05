@@ -37,6 +37,26 @@ function row(label, valueHtml) {
     </tr>`;
 }
 
+function parseRequestBody(req) {
+  const raw = req.body;
+  if (!raw) return {};
+  if (typeof raw === "string") {
+    try {
+      return JSON.parse(raw);
+    } catch {
+      return {};
+    }
+  }
+  if (Buffer.isBuffer(raw)) {
+    try {
+      return JSON.parse(raw.toString("utf8"));
+    } catch {
+      return {};
+    }
+  }
+  return typeof raw === "object" ? raw : {};
+}
+
 export default async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
@@ -47,15 +67,15 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: "Method not allowed." });
   }
 
-  const apiKey = process.env.RESEND_API_KEY;
+  const rawKey = process.env.RESEND_API_KEY || "";
+  const apiKey = rawKey.trim().replace(/^["']|["']$/g, "");
   if (!apiKey) {
     console.error("RESEND_API_KEY is not configured.");
     return res.status(503).json({ error: "Email service is not configured." });
   }
 
   try {
-    const body =
-      req.body && typeof req.body === "object" ? req.body : {};
+    const body = parseRequestBody(req);
 
     const safeName = cleanField(body.name, 100);
     const safeEmail = cleanField(body.email, 200);

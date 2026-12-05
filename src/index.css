@@ -20,7 +20,8 @@
   --accent: #4f46e5;
   --accent-hover: #4338ca;
   --accent-soft: rgba(79, 70, 229, 0.1);
-  --nav-bg: rgba(250, 250, 250, 0.85);
+  --nav-bg: rgba(238, 240, 248, 0.9);
+  --footer-bg: #eef0f8;
 }
 
 .dark {
@@ -36,7 +37,8 @@
   --accent: #6366f1;
   --accent-hover: #818cf8;
   --accent-soft: rgba(99, 102, 241, 0.14);
-  --nav-bg: rgba(9, 9, 11, 0.82);
+  --nav-bg: rgba(19, 19, 28, 0.88);
+  --footer-bg: #13131c;
 }
 
 /* =========================================================
@@ -55,6 +57,7 @@
   --color-accent-hover: var(--accent-hover);
   --color-accent-soft: var(--accent-soft);
   --color-nav: var(--nav-bg);
+  --color-footer: var(--footer-bg);
 
   --font-sans:
     "Inter",

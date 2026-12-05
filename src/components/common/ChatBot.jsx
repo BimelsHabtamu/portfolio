@@ -169,7 +169,7 @@ function ChatBot() {
       const reply = await sendChatMessage(historySnapshot, trimmed);
       setMessages((prev) => [...prev, { role: "assistant", text: reply }]);
     } catch (err) {
-      if (err.message === "PROFANITY") {
+      if (err.code === "PROFANITY" || err.message === "PROFANITY") {
         setMessages((prev) => [
           ...prev,
           {
@@ -177,6 +177,12 @@ function ChatBot() {
             text: "I'm here to discuss Bimels' portfolio and professional work. Let's keep the conversation respectful.",
           },
         ]);
+      } else if (err.code === "NO_KEY" || err.code === "INVALID_KEY") {
+        setError(t.chatErrorNoKey);
+      } else if (err.code === "RATE_LIMIT") {
+        setError(t.chatErrorRateLimit);
+      } else if (err.code === "NOT_FOUND") {
+        setError(t.chatErrorNotFound);
       } else {
         setError(t.chatError);
       }

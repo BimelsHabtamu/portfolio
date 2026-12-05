@@ -2,6 +2,8 @@ import Groq from "groq-sdk";
 
 const MAX_MESSAGE_LENGTH = 4000;
 const MAX_HISTORY_ITEMS = 12;
+const PRIMARY_MODEL = "llama-3.3-70b-versatile";
+const FALLBACK_MODEL = "llama-3.1-8b-instant";
 
 /* ── Profanity filter ─────────────────────────────────────────── */
 const BAD_PATTERNS = [
@@ -15,6 +17,26 @@ const BAD_PATTERNS = [
 
 function containsProfanity(text) {
   return BAD_PATTERNS.some((p) => p.test(text));
+}
+
+function parseRequestBody(req) {
+  const raw = req.body;
+  if (!raw) return {};
+  if (typeof raw === "string") {
+    try {
+      return JSON.parse(raw);
+    } catch {
+      return {};
+    }
+  }
+  if (Buffer.isBuffer(raw)) {
+    try {
+      return JSON.parse(raw.toString("utf8"));
+    } catch {
+      return {};
+    }
+  }
+  return typeof raw === "object" ? raw : {};
 }
 
 const SYSTEM_PROMPT = `You are "Bimels' AI Assistant" — a smart, friendly chatbot on Bimels Habtamu's portfolio website.
@@ -50,6 +72,29 @@ ABOUT BIMELS:
 
 Keep answers concise (2-4 sentences) unless more detail is asked for.`;
 
+async function createCompletionWithFallback(groq, messages) {
+  try {
+    return await groq.chat.completions.create({
+      model: PRIMARY_MODEL,
+      messages,
+      temperature: 0.7,
+      max_tokens: 1024,
+    });
+  } catch (err) {
+    const status = err?.status;
+    // Retry with lighter fallback model on model deprecation or rate limit
+    if (status === 404 || status === 429 || status === 503) {
+      return await groq.chat.completions.create({
+        model: FALLBACK_MODEL,
+        messages,
+        temperature: 0.7,
+        max_tokens: 1024,
+      });
+    }
+    throw err;
+  }
+}
+
 export default async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
@@ -60,15 +105,18 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: "Method not allowed." });
   }
 
-  const apiKey = process.env.GROQ_API_KEY;
+  const rawKey = process.env.GROQ_API_KEY || process.env.VITE_GROQ_API_KEY || "";
+  const apiKey = rawKey.trim().replace(/^["']|["']$/g, "");
   if (!apiKey) {
     console.error("GROQ_API_KEY is not configured.");
-    return res.status(503).json({ error: "AI assistant is not configured." });
+    return res.status(503).json({
+      code: "NO_KEY",
+      error: "AI assistant is not configured (missing GROQ_API_KEY).",
+    });
   }
 
   try {
-    const body =
-      req.body && typeof req.body === "object" ? req.body : {};
+    const body = parseRequestBody(req);
     const { message, history } = body;
 
     if (typeof message !== "string") {
@@ -109,25 +157,36 @@ export default async function handler(req, res) {
       : [];
 
     const groq = new Groq({ apiKey });
-    const completion = await groq.chat.completions.create({
-      model: "llama-3.3-70b-versatile",
-      messages: [
-        { role: "system", content: SYSTEM_PROMPT },
-        ...safeHistory,
-        { role: "user", content: cleanMessage },
-      ],
-      temperature: 0.7,
-      max_tokens: 2048,
-    });
+    const completion = await createCompletionWithFallback(groq, [
+      { role: "system", content: SYSTEM_PROMPT },
+      ...safeHistory,
+      { role: "user", content: cleanMessage },
+    ]);
 
     const answer = completion.choices?.[0]?.message?.content?.trim();
     return res.status(200).json({
       answer: answer || "Sorry, I couldn't generate a response.",
     });
   } catch (error) {
-    console.error("GROQ ERROR:", error);
-    return res
-      .status(500)
-      .json({ error: "AI assistant is temporarily unavailable." });
+    const status = error?.status;
+    console.error("GROQ ERROR:", status || "", error?.message || error);
+
+    if (status === 401) {
+      return res.status(401).json({
+        code: "INVALID_KEY",
+        error: "Invalid Groq API key. Please check GROQ_API_KEY.",
+      });
+    }
+    if (status === 429) {
+      return res.status(429).json({
+        code: "RATE_LIMIT",
+        error: "AI assistant is busy right now. Please try again shortly.",
+      });
+    }
+
+    return res.status(500).json({
+      code: "UPSTREAM_ERROR",
+      error: "AI assistant is temporarily unavailable.",
+    });
   }
 }

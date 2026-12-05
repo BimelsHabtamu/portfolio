@@ -144,6 +144,12 @@ const translations = {
     chatOpen: "Open AI assistant",
     chatClose: "Close AI assistant",
     chatError: "Couldn't get a response right now. Please try again.",
+    chatErrorNoKey:
+      "AI assistant is not configured yet (missing GROQ_API_KEY in .env.local or Vercel).",
+    chatErrorRateLimit:
+      "AI assistant is busy right now. Please wait a few seconds and try again.",
+    chatErrorNotFound:
+      "Chat API (/api/chat) could not be reached. Restart the dev server or check deployment.",
     chatFooter: "Powered by Groq · Llama 3.3",
 
     footerRights: "All rights reserved.",
@@ -292,6 +298,12 @@ const translations = {
     chatOpen: "AI ረዳት ክፈት",
     chatClose: "AI ረዳት ዝጋ",
     chatError: "ምላሽ ማግኘት አልተቻለም። እባክዎ እንደገና ይሞክሩ።",
+    chatErrorNoKey:
+      "የAI ረዳቱ ገና አልተዋቀረም (GROQ_API_KEY በ .env.local ወይም በVercel ላይ ያስፈልጋል)።",
+    chatErrorRateLimit:
+      "የAI ረዳቱ አሁን በብዛት እየተጠቀመበት ነው። እባክዎ ጥቂት ሰከንዶች ቆይተው ይሞክሩ።",
+    chatErrorNotFound:
+      "የቻት API (/api/chat) ማግኘት አልተቻለም። እባክዎ dev server ወይም deployment ያረጋግጡ።",
     chatFooter: "በ Groq · Llama 3.3 የተደገፈ",
 
     footerRights: "መብቱ የተጠበቀ ነው።",

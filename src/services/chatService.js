@@ -1,6 +1,6 @@
 /**
  * AI Chat Service
- * Calls the Vercel serverless function at /api/chat (powered by Groq Llama 3.3).
+ * Calls the serverless function at /api/chat (powered by Groq Llama 3.3).
  */
 
 const BAD_PATTERNS = [
@@ -16,6 +16,13 @@ export function containsProfanity(text) {
   return BAD_PATTERNS.some((pattern) => pattern.test(text));
 }
 
+function createChatError(message, code, status = 0) {
+  const err = new Error(message);
+  err.code = code;
+  err.status = status;
+  return err;
+}
+
 /**
  * Send a chat turn to /api/chat.
  * @param {Array<{role: string, text: string}>} history
@@ -24,7 +31,7 @@ export function containsProfanity(text) {
  */
 export async function sendChatMessage(history, userMessage) {
   if (containsProfanity(userMessage)) {
-    throw new Error("PROFANITY");
+    throw createChatError("PROFANITY", "PROFANITY", 400);
   }
 
   const formattedHistory = history.map((msg) => ({
@@ -32,25 +39,50 @@ export async function sendChatMessage(history, userMessage) {
     content: msg.text,
   }));
 
-  const response = await fetch("/api/chat", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      message: userMessage,
-      history: formattedHistory,
-    }),
-  });
+  let response;
+  try {
+    response = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        message: userMessage,
+        history: formattedHistory,
+      }),
+    });
+  } catch {
+    throw createChatError("Network error", "NETWORK", 0);
+  }
 
   let data = {};
   try {
     data = await response.json();
   } catch {
-    // Non-JSON response fallback
+    // Non-JSON response (e.g., 404 HTML page from misconfigured server)
   }
 
   if (!response.ok) {
-    throw new Error(data.error || `HTTP ${response.status}`);
+    const code =
+      data.code ||
+      (response.status === 404
+        ? "NOT_FOUND"
+        : response.status === 503
+        ? "NO_KEY"
+        : response.status === 401
+        ? "INVALID_KEY"
+        : response.status === 429
+        ? "RATE_LIMIT"
+        : "UPSTREAM_ERROR");
+
+    throw createChatError(
+      data.error || `HTTP ${response.status}`,
+      code,
+      response.status
+    );
   }
 
-  return data.answer ?? "Sorry, I couldn't generate a response.";
+  if (typeof data.answer !== "string" || !data.answer.trim()) {
+    throw createChatError("Empty assistant response", "EMPTY_RESPONSE", 500);
+  }
+
+  return data.answer;
 }

@@ -6,7 +6,7 @@ function Footer() {
   const { t } = useLanguage();
 
   return (
-    <footer className="border-t border-border bg-bg px-4 py-10 sm:px-6">
+    <footer className="border-t border-border bg-footer px-4 py-10 transition-colors duration-300 sm:px-6">
       <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-5 sm:flex-row">
         <div className="text-center sm:text-left">
           <p className="text-sm font-semibold text-ink">{profile.name}</p>

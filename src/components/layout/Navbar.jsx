@@ -252,7 +252,9 @@ function Navbar() {
     <>
       <header
         className={`fixed left-0 right-0 top-0 z-50 border-b border-border bg-nav backdrop-blur-xl transition-all duration-300 ${
-          scrolled ? "shadow-sm shadow-black/5 dark:shadow-black/30" : ""
+          scrolled
+            ? "shadow-md shadow-black/8 dark:shadow-black/40"
+            : "shadow-xs shadow-black/5 dark:shadow-black/20"
         }`}
       >
         <nav
